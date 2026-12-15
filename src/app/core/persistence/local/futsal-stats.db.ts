@@ -1,3 +1,4 @@
+import type { ClipFile, VideoMetadata } from '../../../features/video-clips/domain/match-clip';
 import { Injectable } from '@angular/core';
 import Dexie, { Table } from 'dexie';
 import { migrateToCloudDataModel } from './cloud-data-model.migration';
@@ -15,6 +16,8 @@ import {
 
 @Injectable()
 export class FutsalStatsDb extends Dexie {
+  video!: Table<VideoMetadata, string>;
+  clipFiles!: Table<ClipFile, string>;
   teams!: Table<LocalTeamRecord, string>;
   players!: Table<LocalPlayerRecord, string>;
   playerProfiles!: Table<LocalPlayerProfileRecord, string>;
@@ -105,5 +108,6 @@ export class FutsalStatsDb extends Dexie {
       syncQueue: 'id, &dedupeKey, status, nextAttemptAt, createdAt, [status+nextAttemptAt]',
       matchIntegrity: 'matchId, teamId, status, checkedAt',
     });
+    this.version(10).stores({ video: 'id, matchId, dirty', clipFiles: 'id, matchId' });
   }
 }

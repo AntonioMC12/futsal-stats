@@ -197,7 +197,9 @@ describe('Dexie cloud data model migration', () => {
     const migratedTeam = (await db.teams.toArray())[0]!;
     const migratedStrategy = (await db.strategies.toArray())[0]!;
 
-    expect(db.verno).toBe(9);
+    expect(db.verno).toBe(10);
+    expect(await db.video.count()).toBe(0);
+    expect(await db.clipFiles.count()).toBe(0);
     expect(migratedStrategy).toEqual({ ...strategy, teamId: migratedTeam.id });
     db.close();
   });

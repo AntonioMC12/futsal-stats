@@ -12,6 +12,7 @@
             <span class="opponent-name-short">{{ match.awayTeam.shortName || '—' }}</span>
           </span>
         </div>
+        <app-match-clips [match]="match" [live]="true" />
         @if (sync.state() !== 'disabled') {
           <button
             class="sync-state"

@@ -53,6 +53,20 @@
   gap: var(--ds-space-2);
 }
 
+.match-topbar:has(app-match-clips.active) {
+  grid-template-columns: var(--ds-touch-min) minmax(0, 1fr) auto auto;
+  @media (max-width: 600px) {
+    gap: 0.2rem;
+    .sync-state {
+      max-width: 2.4rem;
+      overflow: hidden;
+    }
+    .sync-state span,
+    .sync-state strong {
+      display: none;
+    }
+  }
+}
 .sync-state {
   min-height: 2rem;
   max-width: min(42vw, 18rem);

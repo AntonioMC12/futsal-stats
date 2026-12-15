@@ -1,3 +1,4 @@
+import { MatchClips } from '../../video-clips/ui/match-clips';
 import { shouldAutoStopClock } from '../domain/event-clock-policy';
 import { selectActiveEvents } from '../domain/derived-match-state';
 import { countsAsAccumulatedFoul } from '../domain/futsal-rules';
@@ -38,7 +39,7 @@ const DISABLED_SYNC = {
 
 @Component({
   selector: 'app-live-match-page',
-  imports: [RouterLink, PlayerMatchDetailComponent],
+  imports: [MatchClips, RouterLink, PlayerMatchDetailComponent],
   providers: [LiveMatchStore],
   templateUrl: './live-match-page.html',
 })

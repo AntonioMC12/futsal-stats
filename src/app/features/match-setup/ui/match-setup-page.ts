@@ -1,4 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { VideoClipsStore } from '../../video-clips/application/video-clips.store';
+import { SourceType, youtubeId } from '../../video-clips/domain/match-clip';
+import { Injector, Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Player } from '../../../shared/models/player';
@@ -13,6 +15,12 @@ import { STARTING_LINEUP_SIZE } from '../domain/match-setup';
   styleUrl: './match-setup-page.scss',
 })
 export class MatchSetupPage {
+  private readonly injector = inject(Injector);
+  protected videoEnabled = false;
+  protected source: SourceType = 'camera';
+  protected videoUrl = '';
+  protected delay = 0;
+  protected origin = '';
   private readonly setup = inject(MatchSetupService);
   private readonly router = inject(Router);
   private readonly formBuilder = inject(FormBuilder);
@@ -120,6 +128,18 @@ export class MatchSetupPage {
       return;
     }
 
+    const sourceVideoId = this.source === 'youtube' ? youtubeId(this.videoUrl) : '';
+    const originMs = this.origin ? new Date(this.origin).getTime() : Date.now();
+    if (
+      this.videoEnabled &&
+      ((this.source === 'youtube' && !sourceVideoId) ||
+        !Number.isFinite(originMs) ||
+        !Number.isFinite(this.delay) ||
+        Math.abs(this.delay) > 3600)
+    ) {
+      this.error.set('Comprueba la URL de YouTube, el inicio y el desfase del vídeo.');
+      return;
+    }
     this.saving.set(true);
     this.error.set(null);
     try {
@@ -130,6 +150,23 @@ export class MatchSetupPage {
       if (!result.ok) {
         this.error.set(result.error);
         return;
+      }
+      if (this.videoEnabled) {
+        try {
+          await this.injector
+            .get(VideoClipsStore)
+            .configure(result.value, {
+              sourceType: this.source,
+              sourceVideoId,
+              originMs,
+              videoOffsetMs: this.source === 'camera' ? 0 : Math.round(this.delay * 1000),
+            });
+        } catch {
+          this.error.set(
+            'Partido creado. No se pudo guardar el vídeo. Abre el partido desde el historial.',
+          );
+          return;
+        }
       }
       await this.router.navigate(['/live', result.value.id]);
     } catch {

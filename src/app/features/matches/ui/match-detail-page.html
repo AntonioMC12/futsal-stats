@@ -97,6 +97,7 @@
         <p class="banner banner--warn" role="alert">{{ message }}</p>
       }
     </header>
+    <app-match-clips [match]="match" />
 
     @if (!store.legacySnapshot()) {
       <section class="match-kpis" aria-label="Rendimiento del equipo propio">

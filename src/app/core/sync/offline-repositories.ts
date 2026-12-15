@@ -215,10 +215,14 @@ export class OfflineMatchRepository implements MatchRepository {
     if (existing) await this.access.assertCanWrite(existing.teamId);
     await this.db.transaction(
       'rw',
-      this.db.matches,
-      this.db.events,
-      this.db.syncQueue,
-      this.db.matchIntegrity,
+      [
+        this.db.matches,
+        this.db.events,
+        this.db.syncQueue,
+        this.db.matchIntegrity,
+        this.db.video,
+        this.db.clipFiles,
+      ],
       async () => {
         const match = await this.db.matches.get(matchId);
         if (!match) return;
@@ -231,6 +235,8 @@ export class OfflineMatchRepository implements MatchRepository {
         await this.db.events.where('matchId').equals(matchId).delete();
         await this.db.syncQueue.where('dedupeKey').equals(`match-integrity:${matchId}`).delete();
         await this.db.matchIntegrity.delete(matchId);
+        await this.db.video.where('matchId').equals(matchId).delete();
+        await this.db.clipFiles.where('matchId').equals(matchId).delete();
         await this.db.matches.delete(matchId);
       },
     );

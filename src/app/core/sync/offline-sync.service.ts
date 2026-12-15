@@ -1,3 +1,4 @@
+import { VideoSyncService } from '../../features/video-clips/application/video-sync.service';
 import { computed, DestroyRef, effect, inject, Injectable, Injector, signal } from '@angular/core';
 import { CLOUD_CONFIG } from '../cloud/cloud.config';
 import { CloudFoundationService } from '../cloud/cloud-foundation.service';
@@ -211,6 +212,7 @@ export class OfflineSyncService {
     try {
       await this.cacheRemoteSnapshot(await this.remote.pull());
       this.lastSyncedAt.set(Date.now());
+      void this.injector.get(VideoSyncService).sync();
       this.state.set(stoppedByFailure || this.failedCount() > 0 ? 'error' : 'idle');
     } catch (error) {
       this.error.set(errorMessage(error));

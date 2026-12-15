@@ -1,3 +1,4 @@
+import { MatchClips } from '../../video-clips/ui/match-clips';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { PlayerMatchStatistics } from '../../live-match/domain/match-statistics';
 import { RouterLink } from '@angular/router';
@@ -13,7 +14,7 @@ import { MatchCsvExportService } from '../application/match-csv-export.service';
 
 @Component({
   selector: 'app-match-detail-page',
-  imports: [RouterLink],
+  imports: [MatchClips, RouterLink],
   providers: [MatchDetailStore],
   templateUrl: './match-detail-page.html',
   styleUrl: './match-detail-page.scss',

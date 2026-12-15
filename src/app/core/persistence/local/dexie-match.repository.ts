@@ -58,9 +58,13 @@ export class DexieMatchRepository implements MatchRepository {
       this.db.matches,
       this.db.events,
       this.db.matchIntegrity,
+      this.db.video,
+      this.db.clipFiles,
       async () => {
         await this.db.events.where('matchId').equals(matchId).delete();
         await this.db.matchIntegrity.delete(matchId);
+        await this.db.video.where('matchId').equals(matchId).delete();
+        await this.db.clipFiles.where('matchId').equals(matchId).delete();
         await this.db.matches.delete(matchId);
       },
     );

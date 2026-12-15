@@ -1,0 +1,113 @@
+:host {
+  display: none;
+}
+:host(.active),
+:host(app-clip-player) {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+:host(app-clip-player) {
+  display: block;
+}
+summary {
+  min-height: var(--ds-touch-min);
+  padding-block: 0.7rem;
+  cursor: pointer;
+}
+details label:not([hidden]) {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 0.5rem;
+}
+select,
+button,
+a,
+input {
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.84rem;
+  min-height: var(--ds-touch-min);
+  border-radius: var(--ds-radius-md);
+  border: 1px solid var(--ds-border);
+  background: var(--ds-surface-raised);
+  color: var(--ds-text);
+  padding: 0.45rem 0.65rem;
+  max-width: 100%;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+a {
+  display: inline-flex;
+  align-items: center;
+}
+button:active {
+  opacity: 0.75;
+}
+.capture {
+  background: var(--ds-primary);
+  color: var(--ds-on-primary, #fff);
+  white-space: nowrap;
+}
+i {
+  color: var(--ds-danger);
+}
+aside,
+[role='status'] {
+  position: fixed;
+  z-index: 1100;
+  right: max(0.6rem, env(safe-area-inset-right));
+  top: calc(4.5rem + env(safe-area-inset-top));
+  width: min(25rem, 94vw);
+  background: var(--ds-surface-raised);
+  color: var(--ds-text);
+  padding: 1rem;
+  border-radius: var(--ds-radius-md);
+  box-shadow: 0 12px 48px #0005;
+  border: 1px solid var(--ds-border);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+aside {
+  max-height: calc(100dvh - 6rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+[role='status'] {
+  pointer-events: none;
+  width: auto;
+  max-width: 90vw;
+  z-index: 1110;
+}
+article,
+section {
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--ds-border);
+}
+header,
+div {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+header {
+  justify-content: space-between;
+}
+div {
+  margin-top: 0.45rem;
+}
+input[type='number'] {
+  width: 7rem;
+}
+small,
+p {
+  color: var(--ds-text-muted);
+  display: block;
+  margin: 0.4rem 0;
+}
+.good,
+[aria-pressed='true'] {
+  color: var(--ds-success);
+}
