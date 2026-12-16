@@ -12,7 +12,14 @@
             <span class="opponent-name-short">{{ match.awayTeam.shortName || '—' }}</span>
           </span>
         </div>
-        <app-match-clips [match]="match" [live]="true" />
+        <button
+          type="button"
+          class="video-toggle"
+          [attr.aria-expanded]="tv.mode() !== 'closed'"
+          (click)="tv.toggle()"
+        >
+          <span aria-hidden="true">▶</span> Vídeo
+        </button>
         @if (sync.state() !== 'disabled') {
           <button
             class="sync-state"
@@ -37,7 +44,8 @@
         }
       </header>
 
-      <div class="dashboard-grid">
+      <div class="dashboard-grid" [class.video-split]="tv.mode() === 'split'">
+        <app-live-video #tv [match]="match" (stats)="activeOverlay.set('statistics')" />
         <section class="lineup-panel dashboard-panel" aria-labelledby="lineup-title">
           <div class="panel-heading">
             <h1 class="section-label" id="lineup-title">

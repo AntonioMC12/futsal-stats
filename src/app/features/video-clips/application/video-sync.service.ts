@@ -47,7 +47,7 @@ export class VideoSyncService {
                   dirty: 0,
                 };
                 if (
-                  !['camera', 'youtube', 'file'].includes(incoming.sourceType) ||
+                  !['camera', 'youtube', 'file', 'rfaf'].includes(incoming.sourceType) ||
                   (incoming.kind === 'setup') !== (row.id === id)
                 )
                   continue;

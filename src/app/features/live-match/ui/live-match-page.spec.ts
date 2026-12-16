@@ -145,6 +145,65 @@ describe('LiveMatchPage', () => {
     return { committedEvents, csvExporter, fixture, notifications, store };
   }
 
+  it('mantiene el mismo reproductor al cambiar de vista sin escribir eventos ni tocar el reloj', async () => {
+    const { fixture, store, committedEvents } = await createPage();
+    const root: HTMLElement = fixture.nativeElement;
+    const clock = structuredClone(store.match()!.clock);
+    const click = (selector: string) => {
+      root.querySelector<HTMLButtonElement>(selector)!.click();
+      fixture.detectChanges();
+    };
+    click('.video-toggle');
+    const field = root.querySelector<HTMLInputElement>('#stream-link')!;
+    field.value = 'https://www.tv.rfaf.es/videos/detail/12848-rfaftv-6';
+    click('app-live-video .primary');
+    const frame = root.querySelector('iframe');
+    expect(frame?.src).toContain('www.tv.rfaf.es/videos/detail/12848-rfaftv-6');
+    click('app-live-video .bar button');
+    expect(root.querySelector('app-live-video')?.getAttribute('data-view')).toBe('mini');
+    click('app-live-video .expand');
+    expect(root.querySelector('app-live-video')?.getAttribute('data-view')).toBe('wide');
+    expect(root.querySelector('iframe')).toBe(frame);
+    click('app-live-video .bar button');
+    click('.video-toggle');
+    expect(root.querySelector('iframe')).toBeNull();
+    expect(store.match()!.clock).toEqual(clock);
+    expect(committedEvents).toEqual([]);
+  });
+  it('limita los saltos de YouTube y libera el reproductor al cerrar', async () => {
+    const seek = vi.fn();
+    const destroy = vi.fn();
+    vi.stubGlobal('YT', {
+      Player: class {
+        constructor(_: HTMLIFrameElement, options: { events: { onReady(): void } }) {
+          options.events.onReady();
+        }
+        getDuration = () => 100;
+        getCurrentTime = () => 45;
+        seekTo = seek;
+        playVideo = vi.fn();
+        destroy = destroy;
+      },
+    });
+    try {
+      const { fixture } = await createPage();
+      const root: HTMLElement = fixture.nativeElement;
+      root.querySelector<HTMLButtonElement>('.video-toggle')!.click();
+      fixture.detectChanges();
+      root.querySelector<HTMLInputElement>('#stream-link')!.value = 'https://youtu.be/abcdefghijk';
+      root.querySelector<HTMLButtonElement>('.entry button')!.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      root.querySelectorAll<HTMLButtonElement>('.transport button').forEach((b) => b.click());
+      expect(seek.mock.calls.map(([time]) => time)).toEqual([0, 15, 35, 55, 99]);
+      root.querySelector<HTMLButtonElement>('.video-toggle')!.click();
+      fixture.detectChanges();
+      expect(destroy).toHaveBeenCalledOnce();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
   it('shows failed sync work and lets the operator retry it', async () => {
     const retryFailed = vi.fn().mockResolvedValue(undefined);
     const { fixture } = await createPage(activeMatch(), lineupEvents(), {

@@ -12,11 +12,6 @@ import { authGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   {
-    path: 'video-lab',
-    canActivate: [authGuard, teamWorkspaceGuard],
-    loadComponent: () => import('./features/video-clips/ui/video-lab').then((m) => m.VideoLab),
-  },
-  {
     path: '',
     pathMatch: 'full',
     redirectTo: 'dashboard',

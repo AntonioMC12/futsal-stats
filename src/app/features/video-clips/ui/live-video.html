@@ -1,0 +1,80 @@
+@if (mode() !== 'closed') {
+  <div class="bar">
+    @if (mode() === 'wide') {
+      <button (click)="escape()">← Volver al partido</button>
+    } @else if (mode() === 'mini') {
+      <button (click)="mode.set('split')">Dividir</button>
+      <button (click)="move()" aria-label="Mover a otra esquina">Mover</button>
+    } @else {
+      <strong>{{
+        source()?.sourceType === 'rfaf' ? 'RFAF TV' : source() ? 'YouTube' : 'Vídeo'
+      }}</strong>
+      @if (source()) {
+        <button (click)="mode.set('mini')">Flotante</button>
+      }
+    }
+    @if (source() && mode() !== 'wide') {
+      <button class="expand" (click)="expand()" aria-label="Pantalla completa">⛶</button>
+    }
+    <button (click)="close()" aria-label="Cerrar vídeo">×</button>
+  </div>
+  @if (editing() && mode() === 'split') {
+    <div class="entry">
+      <label for="stream-link">Enlace de YouTube o RFAF TV</label>
+      <input
+        id="stream-link"
+        #url
+        type="url"
+        [value]="link()"
+        (input)="protectDraft()"
+        placeholder="https://…"
+        (keydown.enter)="open(url.value)"
+      />
+      <button class="primary" (click)="open(url.value)">Abrir vídeo</button>
+      @if (source()) {
+        <button (click)="editing.set(false)">Cancelar</button>
+      }
+    </div>
+  }
+  @if (source(); as channel) {
+    @for (item of [channel]; track item.sourceVideoId + '-' + item.sourceType) {
+      <app-broadcast-frame [source]="item" />
+    }
+    @if (mode() !== 'mini') {
+      @if (frame()?.ready()) {
+        <div class="transport">
+          @for (delta of [-60, -30, -10, 10]; track delta) {
+            <button (click)="frame()?.seek(delta)">{{ delta > 0 ? '+' : '' }}{{ delta }} s</button>
+          }
+          <button (click)="frame()?.seek('end')" title="Ir al extremo actual del vídeo">
+            Al final ↦
+          </button>
+        </div>
+      }
+      @if (frame()?.warning()) {
+        <small>{{ frame()?.warning() }}</small>
+      }
+    }
+  }
+  @if (mode() === 'split') {
+    <div class="tools">
+      @if (source() && !editing()) {
+        <button (click)="editing.set(true)">Cambiar enlace</button>
+        <a [href]="link()" target="_blank" rel="noopener noreferrer">Abrir fuera ↗</a>
+      }
+      <button class="stats" (click)="stats.emit()">Estadísticas</button>
+      <button (click)="copy()">Copiar contexto para ChatGPT</button>
+    </div>
+    @if (notice()) {
+      <p role="status">{{ notice() }}</p>
+    }
+    @if (fallback()) {
+      <textarea
+        readonly
+        rows="5"
+        [value]="fallback()"
+        (focus)="$any($event.target).select()"
+      ></textarea>
+    }
+  }
+}

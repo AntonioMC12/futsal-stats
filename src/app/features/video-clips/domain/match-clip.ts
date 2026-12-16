@@ -1,22 +1,11 @@
-import { createId } from '../../../core/utils/id';
 import { Match } from '../../../shared/models/match';
-import { formatGameClock, projectRemaining } from '../../../core/clock/match-clock';
+import { formatGameClock } from '../../../core/clock/match-clock';
 
-export const states = {
-  pending: 'Pendiente',
-  waiting: 'Esperando señal',
-  processing: 'Procesando',
-  available: 'Disponible',
-  marker: 'Solo marcador',
-  error: 'Error',
-};
-export type ClipStatus = keyof typeof states;
-export type SourceType = 'camera' | 'youtube' | 'file';
+// Existing captures remain readable in match history.
+export type SourceType = 'camera' | 'youtube' | 'file' | 'rfaf';
 export interface VideoSettings {
   sourceType: SourceType;
   sourceVideoId: string;
-  originMs: number;
-  videoOffsetMs: number;
 }
 interface VideoRecord extends VideoSettings {
   id: string;
@@ -38,7 +27,7 @@ export interface MatchClip extends VideoRecord {
   sourceEndMs: number;
   favorite: boolean;
   deleted: boolean;
-  status: ClipStatus;
+  status: string;
   errorMessage: string;
 }
 export type VideoMetadata = MatchClip | VideoSetup;
@@ -70,37 +59,6 @@ export function youtubeId(value: string) {
   }
 }
 
-export function mark(
-  match: Match,
-  settings: VideoSettings,
-  now: number,
-  number: number,
-): MatchClip {
-  const { originMs, videoOffsetMs, sourceType, sourceVideoId } = settings;
-  const end = now - originMs - videoOffsetMs;
-  return {
-    kind: 'clip',
-    id: createId(),
-    matchId: match.id,
-    number,
-    period: match.currentPeriod,
-    matchClockMs: match.status === 'ready' ? 0 : projectRemaining(match.clock, now),
-    capturedAt: now,
-    durationSeconds: 30,
-    sourceType,
-    sourceVideoId,
-    originMs,
-    videoOffsetMs,
-    sourceStartMs: end - 30000,
-    sourceEndMs: end,
-    updatedAt: now,
-    dirty: 1,
-    favorite: false,
-    deleted: false,
-    status: sourceType === 'camera' ? 'pending' : 'marker',
-    errorMessage: '',
-  };
-}
 export function clipName(match: Match, c: MatchClip) {
   const safe = (s: string) =>
     s

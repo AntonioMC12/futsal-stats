@@ -139,56 +139,16 @@
       }
 
       <fieldset class="panel video-options">
-        <legend>Vídeo del partido</legend>
+        <legend>Vídeo del partido · Opcional</legend>
         <label
-          ><input type="checkbox" (change)="videoEnabled = $any($event.target).checked" /> Activar
-          captura de vídeo</label
-        >
-        @if (videoEnabled) {
-          <label
-            >Fuente · Clips de 30 s
-            <select [value]="source" (change)="source = $any($event.target).value">
-              <option value="camera">Cámara del dispositivo</option>
-              <option value="file">Grabación local posterior</option>
-              <option value="youtube">YouTube · Solo marcador</option>
-            </select>
-          </label>
-          @if (source === 'camera') {
-            <small
-              >Activa la cámara en Clips antes del inicio. Necesita 30 s en primer plano y
-              codificación H.264. Desfase 0 s.</small
-            >
-          } @else {
-            @if (source === 'youtube') {
-              <label
-                >URL de YouTube<input
-                  type="url"
-                  [value]="videoUrl"
-                  (input)="videoUrl = $any($event.target).value"
-              /></label>
-            }
-            <label
-              >Inicio del vídeo (hora local)<input
-                type="datetime-local"
-                step="1"
-                [value]="origin"
-                (input)="origin = $any($event.target).value"
-            /></label>
-            <label
-              >Desfase de la retransmisión (s)<input
-                type="number"
-                step="any"
-                min="-3600"
-                max="3600"
-                [value]="delay"
-                (input)="delay = $any($event.target).valueAsNumber"
-            /></label>
-            <small
-              >Si dejas el inicio vacío se usará la creación del partido. Si ves la señal 5 s tarde,
-              indica 5. Para generar MP4 tendrás que aportar tu propia grabación.</small
-            >
-          }
-        }
+          >Enlace de YouTube o RFAF TV
+          <input
+            type="url"
+            placeholder="https://…"
+            [value]="videoUrl"
+            (input)="videoUrl = $any($event.target).value"
+        /></label>
+        <small>También puedes añadirlo o cambiarlo en directo desde Vídeo.</small>
       </fieldset>
       <div class="create-match-cta">
         <button class="btn btn--primary" type="submit" [disabled]="saving() || !canSave()">
