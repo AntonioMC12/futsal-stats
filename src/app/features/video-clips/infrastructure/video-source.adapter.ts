@@ -41,7 +41,7 @@ export function capabilities(type: SourceType): VideoSourceAdapter {
   };
 }
 
-export async function inspectVideo(blob: Blob) {
+export async function inspectVideo(blob: Blob, duration: 10 | 30 = 30) {
   const video = document.createElement('video');
   const url = URL.createObjectURL(blob);
   video.muted = true;
@@ -65,9 +65,9 @@ export async function inspectVideo(blob: Blob) {
     if (
       !video.videoWidth ||
       !Number.isFinite(video.duration) ||
-      Math.abs(video.duration - 30) > 0.15
+      Math.abs(video.duration - duration) > 0.15
     )
-      throw new Error('El vídeo no contiene 30 s reproducibles.');
+      throw new Error('El vídeo no contiene ' + duration + ' s reproducibles.');
     const canvas = document.createElement('canvas');
     canvas.width = 160;
     canvas.height = Math.round((160 * video.videoHeight) / video.videoWidth);

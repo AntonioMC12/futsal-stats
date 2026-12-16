@@ -1,5 +1,17 @@
 # Clips de partido
 
+## Laboratorio de la PWA
+
+En una versión que incluya el laboratorio, abre **Inicio → Probar vídeo**. Esta ruta no modifica los partidos. Repite la prueba en Safari y en la aplicación instalada, siempre por HTTPS.
+
+1. Pulsa **Probar MP4**. Comprueba que se mueve el balón, que el contador avanza y que aparecen diez segundos de H.264. Esta prueba usa una pista sintética silenciosa y no requiere compartir pantalla.
+2. Descarga el archivo o usa Compartir antes de repetir. La prueba siguiente sustituye el resultado y al salir se libera la copia temporal.
+3. Pulsa **Probar pantalla** si está habilitado. Comparte la ventana de Futsal Stats, mantén la pista completa en pantalla y comprueba que el resultado excluye los controles. Se solicita el audio del sistema. Evita notificaciones o conversaciones privadas. El indicador de audio verifica la presencia de una pista, no que sea audible.
+4. Cancela el selector y repite. Cambia de aplicación durante otra captura y comprueba que se detiene. Prueba en ambas orientaciones y en pantalla dividida.
+5. Introduce una URL de YouTube o RFAF TV en **Reproducción externa**. Verifica manualmente vídeo y sonido. El laboratorio desactiva la grabación mientras se muestra el reproductor externo. Exportar la pista de prueba no acredita que se pueda grabar una retransmisión.
+
+Para registrar incidencias anota el modelo, la versión del sistema, Safari o PWA, la prueba elegida, el mensaje, la duración y si el archivo se abre en Fotos o Archivos.
+
 ## Uso en el banquillo
 
 1. Activa **Vídeo del partido** al crear el encuentro. Mantén desactivada la opción si solo necesitas estadísticas.

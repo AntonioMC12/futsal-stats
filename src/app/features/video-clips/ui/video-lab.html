@@ -1,0 +1,74 @@
+<main>
+  <a routerLink="/dashboard">← Volver a Inicio</a>
+  <h1>Prueba de vídeo</h1>
+  <p>
+    Comprueba el reproductor y la exportación en este dispositivo. Las pruebas no se suben ni se
+    añaden a un partido.
+  </p>
+  <div class="layout">
+    <section>
+      <canvas
+        #card
+        width="1280"
+        height="720"
+        [hidden]="!!embedded()"
+        aria-label="Pista de prueba con balón en movimiento"
+      ></canvas>
+      @if (embedded(); as src) {
+        <iframe
+          [src]="src"
+          title="Reproductor externo"
+          allow="fullscreen; encrypted-media; picture-in-picture"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+        ></iframe>
+        <button (click)="embedded.set(null); message.set('')">Volver a la pista de prueba</button>
+      }
+      <p role="status">{{ message() }}</p>
+      @if (result()) {
+        <h2>Resultado local</h2>
+        <video [src]="result()" playsinline controls></video>
+        <p>{{ info() }}</p>
+        @if (canShare()) {
+          <button (click)="share()">Compartir</button>
+        }
+        <a class="btn btn--secondary" [href]="result()" download="Futsal-prueba-10s.mp4"
+          >Descargar MP4</a
+        >
+        <button (click)="clear(); message.set('')">Descartar</button>
+      }
+    </section>
+    <section>
+      <h2>Exportar 10 segundos</h2>
+      <p>
+        Usa la pista animada para probar el MP4. Después comparte esta ventana para comprobar el
+        recorte. Mantén visibles las dos franjas de color.
+      </p>
+      @if (busy()) {
+        <button (click)="cancel()">Cancelar prueba</button>
+      } @else {
+        <button class="primary" [disabled]="!!embedded()" (click)="test(false)">Probar MP4</button>
+        <button [disabled]="!!embedded() || !supported" (click)="test(true)">
+          Probar pantalla
+        </button>
+      }
+      @if (!supported) {
+        <p>Este navegador no ofrece captura de pantalla.</p>
+      }
+      <small
+        >Al compartir se solicita también el audio del sistema. Silencia las notificaciones y evita
+        información privada. La nueva prueba sustituye el resultado anterior.</small
+      >
+      <h2>Reproducción externa</h2>
+      <label
+        >Enlace de YouTube o RFAF TV
+        <input #url type="url" placeholder="https://…" [disabled]="busy()"
+      /></label>
+      <button [disabled]="busy()" (click)="load(url.value)">Abrir reproductor</button>
+      <p>
+        La captura está desactivada para estos reproductores. La prueba de MP4 solo utiliza la pista
+        animada.
+      </p>
+    </section>
+  </div>
+</main>

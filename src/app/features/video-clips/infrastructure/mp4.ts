@@ -21,8 +21,8 @@ function mp4() {
   return new Output({ format: new Mp4OutputFormat(), target: new BufferTarget() });
 }
 
-export async function trimVideo(file: Blob, end: number) {
-  if (!Number.isFinite(end) || end < 30)
+export async function trimVideo(file: Blob, end: number, duration: 10 | 30 = 30) {
+  if (!Number.isFinite(end) || end < duration)
     throw new Error('Faltan segundos al inicio. Comprueba el tiempo final.');
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
   try {
@@ -35,7 +35,7 @@ export async function trimVideo(file: Blob, end: number) {
     const conversion = await Conversion.init({
       input,
       output,
-      trim: { start: first + end - 30, end: first + end },
+      trim: { start: first + end - duration, end: first + end },
       video: { codec: 'avc', height: Math.min(720, await video.getDisplayHeight()), bitrate },
       audio: { codec: 'aac', bitrate: 128000 },
     });
@@ -92,6 +92,10 @@ export class CameraBuffer {
         if (!audio || this.stopped) throw e;
         return navigator.mediaDevices.getUserMedia({ video });
       }));
+    return this.attach(stream, interrupted);
+  }
+  async attach(stream: MediaStream, interrupted: () => void) {
+    this.stream = stream;
     if (this.stopped) {
       this.stop();
       throw new Error('Captura interrumpida.');
@@ -158,14 +162,14 @@ export class CameraBuffer {
     this.video = [];
     this.audio = [];
   }
-  async snapshot(now: number) {
+  async snapshot(now: number, duration: 10 | 30 = 30) {
     const end = now / 1000;
     // Wait for encoder latency, but never substitute future frames for missing history.
     for (let i = 0; i < 20 && !this.stopped && (this.video.at(-1)?.timestamp ?? 0) < end; i++)
       await new Promise((r) => setTimeout(r, 75));
-    const key = this.video.filter((p) => p.type === 'key' && p.timestamp <= end - 30).at(-1);
+    const key = this.video.filter((p) => p.type === 'key' && p.timestamp <= end - duration).at(-1);
     if (!key || !this.vm || (this.video.at(-1)?.timestamp ?? 0) < end - 0.08)
-      throw new Error('Sin 30 s continuos de cámara. Se conserva la marca.');
+      throw new Error('Faltan ' + duration + ' s continuos de vídeo.');
     const packets = this.video.filter(
       (p) => p.timestamp >= key.timestamp && p.timestamp <= end + 0.1,
     );
@@ -188,6 +192,7 @@ export class CameraBuffer {
       return trimVideo(
         new Blob([output.target.buffer!], { type: 'video/mp4' }),
         end - key.timestamp,
+        duration,
       );
     };
   }

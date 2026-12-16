@@ -13,9 +13,52 @@ const bundle = await build({
 import {CameraBuffer,trimVideo} from './src/app/features/video-clips/infrastructure/mp4';
 import {inspectVideo} from './src/app/features/video-clips/infrastructure/video-source.adapter';
 import {Input,BlobSource,ALL_FORMATS} from 'mediabunny';
+import {cropCard,paintCard} from './src/app/features/video-clips/infrastructure/screen-test';
+async function checkScreen(){
+ const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+ const card=canvas(640,360),display=canvas(960,600),out=canvas(1280,720);
+ const video=document.createElement('video');
+ video.muted=true;
+ video.srcObject=display.captureStream(25);
+ const background=display.getContext('2d');
+ const draw=()=>{
+   paintCard(card.getContext('2d'),performance.now()/1000);
+   background.fillStyle='red';background.fillRect(0,0,960,600);
+   background.drawImage(card,40,90);
+ };
+ draw();
+ const timer=setInterval(draw,40);
+ const buffer=new CameraBuffer();
+ try{
+ await video.play();
+ const crop=cropCard(video,out);
+ if(!crop())throw Error('Missing card');
+ const id=setInterval(crop,40);
+ await buffer.attach(out.captureStream(25),()=>{throw Error('Screen interrupted')});
+ await new Promise(r=>setTimeout(r,11800));
+ const render=await buffer.snapshot(Date.now(),10);
+ clearInterval(id);
+ const result=await render();
+ await inspectVideo(result,10);
+ const decoded=document.createElement('video');
+ decoded.muted=true;decoded.src=URL.createObjectURL(result);
+ await decoded.play();
+ background.drawImage(decoded,0,0,960,600);
+ const pixels=background.getImageData(0,0,960,600).data;
+ let white=0;
+ for(let i=0;i<pixels.length;i+=4){
+   if(pixels[i]>200&&pixels[i+1]<65&&pixels[i+2]<65)throw Error('Captured outside the card');
+   if(pixels[i]>220&&pixels[i+1]>220&&pixels[i+2]>220)white++;
+ }
+ if(white<200)throw Error('Blank card');
+ await fetch('/log',{method:'POST',body:'Cropped test card '+decoded.duration+' s, '+result.size+' bytes'});
+ URL.revokeObjectURL(decoded.src);
+ }finally{clearInterval(timer);buffer.stop();video.srcObject.getTracks().forEach(t=>t.stop())}
+}
 (async()=>{
  const camera=new CameraBuffer();
  try{
+ await checkScreen();
  const audio=await camera.start(()=>{console.error('Interrupted')});
  if(await camera.snapshot(Date.now()).then(()=>true,()=>false))throw Error('Insufficient footage');
  await new Promise(r=>setTimeout(r,38000));
