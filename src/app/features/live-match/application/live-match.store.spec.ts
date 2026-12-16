@@ -107,6 +107,51 @@ describe('LiveMatchStore', () => {
     TestBed.resetTestingModule();
   });
 
+  it.each([true, false])(
+    'aplica START y STOP antes de guardar y respeta el orden, éxito %s',
+    async (success) => {
+      vi.useFakeTimers();
+      vi.setSystemTime(10000);
+      const original = readyMatch();
+      let release!: () => void;
+      const delay = new Promise<void>((resolve) => (release = resolve));
+      const commit = vi.fn(async (_match: Match, _events: MatchEvent[]) => {
+        await delay;
+        if (!success) throw new Error('disk');
+      });
+      TestBed.configureTestingModule({
+        providers: [
+          LiveMatchStore,
+          { provide: MatchRepository, useValue: { get: async () => original } },
+          { provide: PlayerRepository, useValue: { listByIds: async () => [] } },
+          { provide: MatchEventRepository, useValue: { listByMatch: async () => [], commit } },
+        ],
+      });
+      const store = TestBed.inject(LiveMatchStore);
+      await store.load(original.id);
+      const start = store.startClock();
+      expect(store.clockRunning()).toBe(true);
+      vi.setSystemTime(11000);
+      const stop = store.stopClock();
+      expect(store.clockRunning()).toBe(false);
+      expect(store.formattedClock()).toBe('19:59');
+      await Promise.resolve();
+      expect(commit).toHaveBeenCalledTimes(1);
+      release();
+      await Promise.all([start, stop]);
+      expect(store.saving()).toBe(false);
+      if (success) {
+        expect(commit.mock.calls.map(([m]) => m.clock.running)).toEqual([true, false]);
+        expect(commit.mock.calls.flatMap(([, events]) => events)).toEqual(store.events());
+      } else {
+        expect(commit).toHaveBeenCalledTimes(1);
+        expect(store.match()).toEqual(original);
+        expect(store.events()).toEqual([]);
+        expect(store.error()).toContain('reloj');
+      }
+    },
+  );
+
   it('loads a match and persists START', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(10_000);

@@ -45,7 +45,7 @@
       </header>
 
       <div class="dashboard-grid" [class.video-split]="tv.mode() === 'split'">
-        <app-live-video #tv [match]="match" (stats)="activeOverlay.set('statistics')" />
+        <app-live-video #tv [match]="match" />
         <section class="lineup-panel dashboard-panel" aria-labelledby="lineup-title">
           <div class="panel-heading">
             <h1 class="section-label" id="lineup-title">
@@ -485,7 +485,10 @@
         [class.clock-fab--running]="store.clockRunning()"
         [class.clock-fab--pulse]="clockFabPulsing()"
         type="button"
-        [disabled]="store.saving() || (!store.clockRunning() && !store.canStartClock())"
+        [disabled]="
+          (store.saving() && !store.clockSaving()) ||
+          (!store.clockRunning() && !store.canStartClock())
+        "
         [attr.aria-label]="clockFabLabel()"
         [title]="clockFabLabel()"
         (click)="toggleClock()"

@@ -5,7 +5,6 @@ import {
   inject,
   Injector,
   input,
-  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -32,7 +31,6 @@ type Mode = 'closed' | 'split' | 'mini' | 'wide';
 })
 export class LiveVideo {
   readonly match = input.required<Match>();
-  readonly stats = output<void>();
   readonly mode = signal<Mode>('closed');
   readonly right = signal(false);
   readonly bottom = signal(false);

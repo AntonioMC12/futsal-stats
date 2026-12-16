@@ -2,7 +2,7 @@
 
 En **Nuevo partido** puedes pegar un enlace HTTPS de YouTube o RFAF TV. También puedes hacerlo durante un partido ya creado. Pulsa **Vídeo** en la cabecera y elige **Abrir vídeo**. La aplicación guarda el enlace del partido sin parámetros de seguimiento. Toca el botón de reproducción del proveedor si el iPad no inicia la emisión.
 
-En tablet, la vista dividida ocupa la columna de estadísticas. El botón **Estadísticas** abre el detalle. En ventanas estrechas se muestra un panel sobre el partido. Usa **Flotante** y **Mover** para cambiar la miniatura de esquina o **⛶** para ampliar. Estos cambios mantienen el mismo reproductor. Cerrar el vídeo detiene la reproducción. El reloj deportivo sigue siendo independiente.
+En tablet, la vista dividida sitúa el vídeo en formato 16:9 bajo el marcador compacto. **Estadísticas** y **Eventos** se abren desde la barra inferior. Usa **Enlace** para cambiar la emisión o abrirla fuera. Usa **Flotante** y **Mover** para cambiar la miniatura de esquina o **⛶** para ampliar. Estos cambios mantienen el mismo reproductor. Cerrar el vídeo detiene la reproducción. El reloj deportivo sigue siendo independiente.
 
 YouTube ofrece saltos rápidos si su API está disponible. **Al final** busca el último segundo que indica el reproductor. El retorno al directo depende de la ventana de rebobinado de la emisión. En RFAF TV se usan los controles de la plataforma. **Abrir fuera** permite comprobar una emisión que no admita reproducción integrada.
 

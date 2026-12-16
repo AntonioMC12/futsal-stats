@@ -73,6 +73,8 @@ export class LiveMatchStore {
   private readonly destroyRef = inject(DestroyRef);
   private readonly now = signal(Date.now());
   private commandInProgress = false;
+  private clockWrites: Promise<boolean> | null = null;
+  readonly clockSaving = signal(false);
   private timer: ReturnType<typeof setInterval> | null = null;
 
   readonly match = signal<Match | null>(null);
@@ -274,6 +276,8 @@ export class LiveMatchStore {
 
   reset(): void {
     this.stopTimer();
+    this.clockWrites = null;
+    this.clockSaving.set(false);
     this.commandInProgress = false;
     this.now.set(Date.now());
     this.match.set(null);
@@ -335,11 +339,61 @@ export class LiveMatchStore {
       );
       return Promise.resolve();
     }
-    return this.execute(startMatchClock, 'START_CLOCK');
+    return this.changeClock(startMatchClock, 'START_CLOCK');
   }
 
   stopClock(): Promise<void> {
-    return this.execute(stopMatchClock, 'STOP_CLOCK');
+    return this.changeClock(stopMatchClock, 'STOP_CLOCK');
+  }
+
+  private async changeClock(
+    command: (match: Match, now: number) => DomainResult<Match>,
+    type: 'START_CLOCK' | 'STOP_CLOCK',
+  ): Promise<void> {
+    const before = this.match();
+    const previous = this.clockWrites;
+    if (!before || (this.commandInProgress && !previous)) return;
+    const timestamp = Date.now();
+    const result = command(before, timestamp);
+    if (!result.ok) {
+      this.error.set(result.error);
+      return;
+    }
+    const history = this.events();
+    const events = this.transitionEvents(before, result.value, type, history, timestamp);
+    this.commandInProgress = true;
+    this.clockSaving.set(true);
+    this.saving.set(true);
+    this.error.set(null);
+    this.notice.set(null);
+    this.now.set(timestamp);
+    this.match.set(result.value);
+    this.events.set([...history, ...events]);
+
+    // Each tap depends on the preceding transition. A failed write invalidates its successors.
+    const write = (previous ?? Promise.resolve(true)).then(async (valid) => {
+      if (!valid) return false;
+      try {
+        await this.eventStore.commit(result.value, events);
+        return true;
+      } catch {
+        if (this.match()?.id === before.id) {
+          this.now.set(Date.now());
+          this.match.set(before);
+          this.events.set(history);
+          this.error.set('No se ha podido guardar el estado del reloj.');
+        }
+        return false;
+      }
+    });
+    this.clockWrites = write;
+    await write;
+    if (this.clockWrites === write) {
+      this.clockWrites = null;
+      this.commandInProgress = false;
+      this.clockSaving.set(false);
+      this.saving.set(false);
+    }
   }
 
   resetClock(): Promise<void> {

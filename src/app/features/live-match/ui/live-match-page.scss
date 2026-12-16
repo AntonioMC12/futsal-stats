@@ -1330,6 +1330,8 @@
 }
 
 .live-match .clock-fab {
+  touch-action: manipulation;
+  transition: transform 80ms ease;
   right: calc(var(--ds-space-4) + env(safe-area-inset-right));
   bottom: calc(var(--ds-space-4) + env(safe-area-inset-bottom));
   width: 4.25rem;
@@ -2142,6 +2144,85 @@
   }
   .timeline__list--compact .timeline__item {
     min-height: 3.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .dashboard-grid.video-split {
+    grid-template-columns: minmax(0, 1fr) max(36%, 22rem);
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 2fr) auto;
+    .tablet-insights {
+      display: none;
+    }
+    .match-state {
+      grid-area: 1 / 1;
+      grid-template-columns: minmax(9rem, 1fr) minmax(7rem, 0.9fr) minmax(10rem, 1.1fr);
+      grid-template-rows: auto auto;
+      gap: 0 0.75rem;
+      padding: 0.5rem 0.75rem;
+    }
+    .match-clock-block,
+    .scoreboard {
+      grid-row: 1 / 3;
+    }
+    .match-clock-block {
+      border: 0;
+      padding: 0;
+    }
+    .match-clock-meta {
+      justify-content: center;
+    }
+    .match-clock,
+    .scoreboard__team strong {
+      font-size: clamp(2rem, 3.4vw, 2.8rem);
+    }
+    .scoreboard {
+      border-inline: 1px solid var(--ds-border);
+      padding-inline: 0.5rem;
+    }
+    .scoreboard__separator {
+      font-size: 1.4rem;
+    }
+    .match-status-row,
+    .discipline-strip {
+      grid-column: 3;
+      gap: 0.3rem;
+      min-height: 1.85rem;
+    }
+    .match-status-row small {
+      display: none;
+    }
+    .match-status-row {
+      grid-template-columns: 1fr auto auto auto;
+    }
+    .lineup-panel {
+      grid-area: 1 / 2 / 3 / 3;
+    }
+    .primary-actions {
+      grid-area: 3 / 2;
+      padding: 0.75rem;
+    }
+    .match-nav {
+      grid-row: 4;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .match-nav button:nth-child(-n + 2) {
+      display: flex;
+    }
+  }
+}
+@media (min-width: 768px) and (max-width: 900px) {
+  .dashboard-grid.video-split {
+    .match-state {
+      grid-template-columns: 1fr 1fr;
+      row-gap: 0.5rem;
+    }
+    .match-status-row,
+    .discipline-strip {
+      grid-column: auto;
+      grid-row: 3;
+      border: 0;
+    }
   }
 }
 

@@ -359,7 +359,7 @@ export class LiveMatchPage {
   }
 
   protected toggleClock(): void {
-    if (this.store.saving()) {
+    if (this.store.saving() && !this.store.clockSaving()) {
       return;
     }
     if (this.store.clockRunning()) {

@@ -11,6 +11,8 @@
       }}</strong>
       @if (source()) {
         <button (click)="mode.set('mini')">Flotante</button>
+        <button (click)="editing.set(!editing())" [attr.aria-expanded]="editing()">Enlace</button>
+        <button (click)="copy()" aria-label="Copiar contexto para ChatGPT">Copiar contexto</button>
       }
     }
     @if (source() && mode() !== 'wide') {
@@ -32,13 +34,14 @@
       />
       <button class="primary" (click)="open(url.value)">Abrir vídeo</button>
       @if (source()) {
+        <a [href]="link()" target="_blank" rel="noopener noreferrer">Abrir fuera ↗</a>
         <button (click)="editing.set(false)">Cancelar</button>
       }
     </div>
   }
   @if (source(); as channel) {
     @for (item of [channel]; track item.sourceVideoId + '-' + item.sourceType) {
-      <app-broadcast-frame [source]="item" />
+      <div class="screen"><app-broadcast-frame [source]="item" /></div>
     }
     @if (mode() !== 'mini') {
       @if (frame()?.ready()) {
@@ -57,14 +60,9 @@
     }
   }
   @if (mode() === 'split') {
-    <div class="tools">
-      @if (source() && !editing()) {
-        <button (click)="editing.set(true)">Cambiar enlace</button>
-        <a [href]="link()" target="_blank" rel="noopener noreferrer">Abrir fuera ↗</a>
-      }
-      <button class="stats" (click)="stats.emit()">Estadísticas</button>
+    @if (!source()) {
       <button (click)="copy()">Copiar contexto para ChatGPT</button>
-    </div>
+    }
     @if (notice()) {
       <p role="status">{{ notice() }}</p>
     }
